@@ -134,9 +134,9 @@
 | SDLC-02 | CI gates: tests, Larastan, Deptrac, ESLint, `tsc --noEmit`, Semgrep (OWASP rules), Gitleaks, `composer audit`, `npm audit --omit=dev` (fail on high/critical), OpenAPI drift check, OWASP ZAP baseline (from spec 13) |
 | SDLC-03 | Dependency hygiene: lockfiles committed; Dependabot weekly; no abandoned packages; licenses checked |
 | SDLC-04 | Threat model per spec: each spec's report includes a short STRIDE table for its new surface |
-| SDLC-07 | **Independent penetration test** before go-live, annually, and after major changes; no open Critical/High; retest on file (spec 14 §5.1) |
 | SDLC-05 | Separate environments: local, staging (optional on the free tier: same instance with a separate DB/schema is **not** allowed for prod data — use seeded fake data only), production; **no real personal data outside production** |
 | SDLC-06 | Every production change is traceable: commit → PR → CI run → deploy job → release tag (SOC 2 CC8.1, ISO A.8.32) |
+| SDLC-07 | **Independent penetration test** before go-live, annually, and after major changes; no open Critical/High; retest on file (spec 14 §5.1) |
 
 ## OPS — Operations and resilience
 
