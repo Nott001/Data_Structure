@@ -82,6 +82,8 @@ server prices every sale from the snapshot version the sale references**
 
 ## 4. Data
 
+> Column-level definitions (types, nullability, checks, indexes) are in **`01b-database-standard.md` §6**, which wins on any difference.
+
 | Table | Key columns |
 |---|---|
 | `cat_products` | `id`, `ulid`, `type` (item/bundle), `sku` UNIQUE, `barcode` UNIQUE NULL, `name`, `description`, `image_key`, `base_price_centavos`, `bundle_discount_ppm` NULL, `discount_eligible`, `active`, `version`, timestamps |
@@ -94,9 +96,9 @@ server prices every sale from the snapshot version the sale references**
 | `cat_page_items` | `id`, `page_id`, `product_id`, `position`, `price_override_centavos` NULL, `tile_color` NULL, `attributes` JSON (profile-specific custom values) |
 | `cat_discount_types` | `id`, `ulid`, `code` UNIQUE, `name`, `kind`, `rate_ppm`, `requires_reference`, `active` |
 | `cat_profile_versions` | `id`, `profile_id`, `version` (unique together), `snapshot` JSON (full layout incl. prices, modifiers, discounts, tax mode, receipt text, attribute schema), `snapshot_hash`, `published_by`, `published_at`, `note` |
-| `pos_terminals` | `id`, `ulid`, `code` UNIQUE, `name`, `location`, `active` *(owned by Catalog for configuration; Sales reads it via contract)* |
-| `pos_terminal_profiles` | `terminal_id`, `profile_id`, `is_default` |
-| `pos_terminal_users` | `terminal_id`, `user_id` (ULID ref) |
+| `cat_terminals` | `id`, `ulid`, `code` UNIQUE, `name`, `location`, `active` *(owned by Catalog; Sales stores `terminal_ulid` and reads terminals via `CatalogReader`)* |
+| `cat_terminal_profiles` | `terminal_id`, `profile_id`, `is_default` (at most one default per terminal) |
+| `cat_terminal_users` | `terminal_id`, `user_ulid` (cross-module ULID) |
 
 ## 5. Endpoints
 

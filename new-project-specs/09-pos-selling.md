@@ -200,6 +200,10 @@ most 200 lines per sale.
 
 ## 6. Data
 
+> Column-level definitions (types, nullability, checks, indexes) are in **`01b-database-standard.md` §6**, which wins on any difference.
+
+> Cross-module references are stored as `_ulid` columns (e.g. `terminal_ulid`, `cashier_user_ulid`, `product_ulid`), with snapshot copies of names and codes; see `01b` §2 and §6.5.
+
 | Table | Key columns |
 |---|---|
 | `pos_shifts` | `id`, `ulid`, `terminal_id`, `cashier_user_id`, `opened_at`, `opening_float_centavos`, `closed_at`, `expected_cash_centavos`, `counted_cash_centavos`, `variance_centavos`, `variance_note`, `variance_authorized_by`, `status` (open/closed). Unique partial: one open per terminal, one open per cashier (generated column trick for MySQL) |

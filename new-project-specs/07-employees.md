@@ -80,6 +80,8 @@ now offers an employee picker, and `/auth/me` includes `employee_id`.
 
 ## 4. Data
 
+> Column-level definitions (types, nullability, checks, indexes) are in **`01b-database-standard.md` §6**, which wins on any difference.
+
 | Table | Key columns |
 |---|---|
 | `hr_employees` | `id`, `ulid`, `employee_no` UNIQUE, `first_name`, `middle_name`, `surname`, `suffix`, `birthdate_enc`, `sex`, `civil_status`, `dependents`, `contact_enc` (JSON blob encrypted: phone, email, address), `city`, `province` (plain, for filtering — Internal), `sss_enc`, `sss_bidx`, `tin_enc`, `tin_bidx`, `philhealth_enc`, `pagibig_enc`, `department_id`, `position_id`, `employment_status`, `date_hired`, `date_separated`, `separation_reason`, `status` (active/separated), `basic_rate_centavos`, `honorarium_rate_centavos`, `other_rate_centavos`, `default_basic_hours_x100`, `payroll_group`, `bank_name`, `bank_account_enc`, `emergency_enc`, `photo_key`, `photo_consent_at`, `education_enc`, `version` (ETag), timestamps. Indexes: (`status`,`department_id`), (`surname`,`first_name`), `sss_bidx`, `tin_bidx` |

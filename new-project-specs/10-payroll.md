@@ -225,6 +225,8 @@ DRAFT ──compute──▶ COMPUTED ──submit──▶ SUBMITTED ──appr
 
 ## 5. Data
 
+> Column-level definitions (types, nullability, checks, indexes) are in **`01b-database-standard.md` §6**, which wins on any difference.
+
 | Table | Key columns |
 |---|---|
 | `pay_rule_sets` | `id`, `ulid`, `code`, `version`, `name`, `definition` JSON, `status` (draft/active/retired), `effective_from`, `created_by`, `activated_by`, `activated_at`. Unique (`code`,`version`) |

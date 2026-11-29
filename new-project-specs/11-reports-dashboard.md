@@ -17,6 +17,8 @@ cross-module joins.
 
 ## 2. Projections (owned by Reporting, `rpt_` tables)
 
+> Full columns for these projections and for `rpt_processed_events`, `rpt_exports`, `rpt_access_reviews` and `rpt_access_review_items` are in **`01b-database-standard.md` §6.7**.
+
 | Projection | Fed by | Grain |
 |---|---|---|
 | `rpt_sales_daily` | `SaleCompleted`, `SaleVoided`, `RefundIssued` | date × terminal × profile × cashier: sale count, qty, gross, discount, net, VAT parts, voids, refunds |

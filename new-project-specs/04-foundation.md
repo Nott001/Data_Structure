@@ -56,12 +56,12 @@ a CI pipeline. **No business features yet.** Every later spec plugs into this.
    - `If-Match` / ETag helper trait for Resources and controllers.
    - `GET /api/v1/health`, `GET /api/v1/health/ready` (02 §8).
 5. **Audit module (write side)**
-   - `aud_logs` table, `AuditLogger` contract and implementation, hash chain
-     (LOG-02).
+   - `aud_logs` and `aud_chain_head` tables, `AuditLogger` contract and
+     implementation, hash chain (LOG-02) serialized by locking the chain head row.
    - Redaction using a field classification map registered by modules.
    - Command `audit:verify`.
-   - A dedicated DB grant: the app DB user has **INSERT/SELECT only** on
-     `aud_logs` (document the SQL in `infra/`).
+   - DB users and grants per `01b` §7 in `infra/db/grants.sql`; `app_rw`
+     has **INSERT/SELECT only** on append-only tables such as `aud_logs`.
 6. **Settings module (core)**
    - `sys_settings` table (group, key, typed JSON value, version, updated_by).
    - `SettingsReader` with request-level cache, and a `SettingsSchema` registry
@@ -100,6 +100,8 @@ a CI pipeline. **No business features yet.** Every later spec plugs into this.
     - A Pest arch test: no `Illuminate\*` in `*/Domain`.
     - A test that **every `/api/v1` route except health declares a permission**
       middleware (AC-01). Routes added in later specs are covered automatically.
+    - The **schema-lint test** from `01b` §10 (runs after `migrate:fresh`;
+      later specs' tables are covered automatically).
 11. **Docs**
     - `docs/openapi.yaml` base (servers, security schemes, Problem schema,
       pagination schemas).
@@ -113,8 +115,11 @@ Authentication (05), any business module UI, AWS (13).
 
 ## 4. Data
 
+> Column-level definitions (types, nullability, checks, indexes) are in **`01b-database-standard.md` §6**, which wins on any difference.
+
 | Table | Key columns |
 |---|---|
+| `aud_chain_head` | single row: `last_log_id`, `last_hash` (locked FOR UPDATE per audit insert) |
 | `aud_logs` | `id` BIGINT PK, `ulid`, `occurred_at`, `actor_user_id` NULL, `actor_role`, `action` (e.g. `employee.updated`), `subject_type`, `subject_id`, `outcome` (success/denied/failed), `ip`, `user_agent`, `terminal_id` NULL, `reason` NULL, `changes` JSON (redacted before/after), `prev_hash` CHAR(64), `hash` CHAR(64). Index (`subject_type`,`subject_id`), (`actor_user_id`,`occurred_at`), (`action`,`occurred_at`) |
 | `sys_settings` | `group`, `key` (unique together), `value` JSON, `version` INT, `updated_by`, `updated_at` |
 | `sys_idempotency_keys` | `key`, `user_id`, `method`, `path`, `request_hash`, `response_status`, `response_body` (no secrets), `created_at` (TTL 24 h, purged nightly) |
@@ -139,6 +144,7 @@ Authentication (05), any business module UI, AWS (13).
 - [ ] Idempotency middleware replays the stored response for the same key + body, and returns 422 for the same key + different body.
 - [ ] `AuditLogger` writes a hash-chained row; `audit:verify` passes; tampering one row in a test makes verify fail and name the row.
 - [ ] `html` template neutralizes every XSS payload in the test list; ESLint bans `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write` outside `core/html.js`.
+- [ ] The schema-lint test passes, and `app_rw` gets an error on `UPDATE aud_logs` (grants test).
 - [ ] CI is green, Deptrac reports 0 violations, and the arch test fails if a Domain class imports Laravel.
 - [ ] Initial JS bundle ≤ 150 KB gzipped.
 

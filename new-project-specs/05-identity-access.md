@@ -114,6 +114,8 @@ in their own seeders). Key: ✓ = granted; R = read-only; M = masked
 
 ## 4. Data
 
+> Column-level definitions (types, nullability, checks, indexes) are in **`01b-database-standard.md` §6**, which wins on any difference.
+
 | Table | Key columns |
 |---|---|
 | `iam_users` | `id`, `ulid`, `username` UNIQUE, `email` (encrypted) + `email_bidx` UNIQUE, `display_name`, `password_hash`, `status` (active/disabled), `must_change_password`, `failed_attempts`, `locked_until`, `last_login_at`, `employee_id` NULL (ULID ref, no FK across modules), `created_by`, timestamps |

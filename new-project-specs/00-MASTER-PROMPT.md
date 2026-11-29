@@ -1,7 +1,7 @@
 # 00 — Master Prompt
 
 > **How to use this folder.** Give your AI assistant (or developer) this file plus
-> the three standards (01–03) **every time**. Then hand it **one build spec at a
+> the four standards (01, 01b, 02, 03) **every time**. Then hand it **one build spec at a
 > time** (04 → 14), using the kickoff message in §8. Don't ask for the whole
 > system in one go. Each spec is sized to be built, tested and reviewed in one
 > sitting, and lists what it needs from earlier specs and what it provides to
@@ -32,7 +32,7 @@ current spec.
 
 ## 2. Working agreement (follow on every spec)
 
-1. **One spec per session.** Build only the spec you were given. Read 00–03,
+1. **One spec per session.** Build only the spec you were given. Read 00, 01, 01b, 02, 03,
    the spec itself, and the **"Provides"** sections of the specs it depends on.
 2. **Plan first.** Before writing code, reply with:
    - a short plan,
@@ -145,9 +145,10 @@ current spec.
 |---|---|---|---|
 | 00 | Master prompt (this file) | Read always | — |
 | 01 | Architecture standard | Read always | — |
+| 01b | Database standard and schema plan | Read always | — |
 | 02 | API standard | Read always | — |
 | 03 | Security and compliance baseline | Read always | — |
-| 04 | Foundation and walking skeleton | Build | 01–03 |
+| 04 | Foundation and walking skeleton | Build | 01, 01b, 02, 03 |
 | 05 | Identity and access: login, user accounts, my account | Build | 04 |
 | 06 | Admin shell, settings and audit viewer | Build | 05 |
 | 07 | Employees: registration, directory | Build | 06 |
@@ -183,7 +184,7 @@ deployed "walking skeleton". Note that the new AWS free plan is time-limited
 
 ```
 Build Spec NN — <title>.
-Read 00-MASTER-PROMPT, 01, 02, 03, A (only if referenced), NN, and the "Provides"
+Read 00-MASTER-PROMPT, 01, 01b, 02, 03, A (only if referenced), NN, and the "Provides"
 sections of the specs NN depends on. Follow the working agreement in 00 §2:
 plan first, then implement the full slice with tests, then report against the
 acceptance criteria, then stop.

@@ -4,7 +4,7 @@
 |---|---|
 | **Kind** | Build |
 | **Requires** | 11 |
-| **Modules touched** | Privacy (new; takes ownership of `prv_acknowledgments`), Employees, Identity, Sales, Payroll (anonymization hooks), Reporting, docs |
+| **Modules touched** | Privacy (extends the module started in 06), Employees, Identity, Sales, Payroll (anonymization hooks), Reporting, docs |
 | **Controls** | DATA-01…08, LOG-02/03, OPS-01, AC-07, CRY-04 |
 
 ## 1. Goal
@@ -112,6 +112,8 @@ control to live evidence.
 
 ## 3. Data
 
+> Column-level definitions (types, nullability, checks, indexes) are in **`01b-database-standard.md` §6**, which wins on any difference.
+
 | Table | Key columns |
 |---|---|
 | `prv_dsars` | `id`, `ulid`, `type`, `requester_name_enc`, `requester_contact_enc`, `subject_employee_id` NULL, `subject_user_id` NULL, `received_at`, `due_at`, `status`, `verified_by/at`, `outcome`, `legal_basis_note`, `closed_at` |
@@ -120,7 +122,7 @@ control to live evidence.
 | `prv_legal_holds` | `subject_type`, `subject_id`, `reason`, `placed_by`, `placed_at`, `released_at` |
 | `prv_disposal_log` | `run_id`, `category`, `rule_version`, `count`, `action`, `at` |
 | `prv_consents` | `employee_id`, `purpose`, `given_at`, `withdrawn_at`, `evidence` |
-| `prv_acknowledgments` | (ownership moved from 06) |
+| `prv_acknowledgments` | (created in 06; reporting only here) |
 | `prv_incidents` / `prv_incident_events` | `ulid`, `title`, `category`, `severity`, `discovered_at`, `is_personal_data_breach`, `npc_deadline_at`, `npc_notified_at`, `subjects_notified_at`, `est_subjects`, `status`, `root_cause`, `corrective_actions` / timeline entries |
 
 ## 4. Endpoints

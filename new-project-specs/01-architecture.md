@@ -42,6 +42,7 @@ Audit, Settings → Shared only
 
 - A module may use **another module's `Contracts/` namespace only**. Its
   Domain, Application and Infrastructure are private.
+- **The database plan** (conventions, every table, ownership, DB users) is `01b-database-standard.md`.
 - **No cross-module database access.** No joins across module prefixes, and no
   using another module's Eloquent models. Reporting builds its own projections
   from events.

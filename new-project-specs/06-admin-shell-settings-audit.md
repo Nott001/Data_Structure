@@ -4,7 +4,7 @@
 |---|---|
 | **Kind** | Build |
 | **Requires** | 05 |
-| **Modules touched** | Settings, Audit (read side), Reporting (widget registry only), frontend |
+| **Modules touched** | Settings, Audit (read side), Reporting (widget registry only), Privacy (acknowledgments table + contract), frontend |
 | **Controls** | LOG-01/02/03, AC-01/06, SESS-03, DATA-02/08, AUTH-07 |
 
 ## 1. Goal
@@ -68,17 +68,20 @@ navigation, a dashboard framework that later modules fill with widgets, the
 **Privacy notice acknowledgment**
 - After login, if the current privacy notice version hasn't been acknowledged,
   show a modal that requires acknowledgment before continuing. Store it in
-  `prv_acknowledgments` (create the table in Settings now; the Privacy module
-  takes ownership in spec 12 via migration hand-over, documented in an ADR).
+  `prv_acknowledgments`. This table is **owned by the Privacy module from the
+  start**: create its migration in `modules/Privacy` now, and let Settings
+  write to it through a small Privacy contract (`NoticeAcknowledgments`).
 - The login page's privacy notice link now shows the real text (public endpoint).
 
 ## 3. Data
+
+> Column-level definitions (types, nullability, checks, indexes) are in **`01b-database-standard.md` §6**, which wins on any difference.
 
 | Table | Key columns |
 |---|---|
 | `sys_settings` (from 04) | add the groups `company`, `regional`, `security`, `privacy` |
 | `sys_privacy_notices` | `version`, `body_md`, `published_at`, `published_by` |
-| `prv_acknowledgments` | `user_id`, `notice_version`, `acknowledged_at`, `ip` |
+| `prv_acknowledgments` | `user_ulid`, `notice_version`, `acknowledged_at`, `ip` (owned by Privacy) |
 
 ## 4. Endpoints
 
