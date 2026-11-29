@@ -96,8 +96,52 @@ features. Fix what the testing finds.
 | Manual review | **OWASP ASVS 5.0 L2** checklist (`docs/security/asvs-checklist.md`) | Every applicable item Pass or documented exception |
 | Privacy | DSAR export, erasure, retention dry-run on production-like data | Spec 12 criteria hold |
 
-Optional, recommended before handling real data: an **independent penetration
-test**, plus an **external ASV scan** if any PCI scope is ever introduced.
+### 5.1 Independent penetration test (required before go-live)
+
+The system holds employee government IDs and salaries, so a self-assessment is
+not enough. **Before any real personal data is loaded**, an independent tester
+must test it.
+
+- **Who:** a third party not involved in building the system: a security firm
+  or a qualified freelance tester (look for credentials such as OSCP, OSWE,
+  CREST or GPEN). Sign a contract, an NDA and **written authorization** that
+  states scope, dates, source IPs and emergency contacts.
+- **Scope:**
+  - the web app and `/api/v1` (authenticated as **every role**),
+  - business logic (POS pricing, voids/refunds, payroll segregation of duties,
+    exports),
+  - session and MFA,
+  - file uploads,
+  - the AWS edge (CloudFront, origin lock-down, S3 bucket exposure).
+
+  Use OWASP WSTG / ASVS L2 as the method. Grey-box: give the tester the
+  OpenAPI spec, test accounts and the architecture overview.
+- **Rules of engagement:**
+  - Test **staging (or production before go-live) with synthetic data only**;
+    no real personal data in scope (DATA-03, SDLC-05).
+  - **No denial-of-service** or volume flooding.
+  - Third-party services (payment/e-wallet providers, SES) are out of scope
+    unless that provider has given written permission.
+  - Follow the AWS penetration testing policy (customer testing of your own
+    EC2, RDS, CloudFront and similar resources is allowed without prior
+    approval; DoS and simulated attacks such as flooding are not).
+- **Exit criteria:**
+  - **No open Critical or High findings.**
+  - Mediums are fixed or have an accepted-risk record (owner, reason,
+    review date).
+  - A **retest** confirms the fixes.
+  - The report and retest letter are stored in `docs/security/pentest/`
+    (restricted) and linked from `controls-matrix.md`.
+- **Repeat** annually and after major changes (new module, authentication
+  changes, a move to multi-tenant), per ISO A.8.29 / SOC 2 CC4.1.
+- **AI-assisted testing is allowed as internal preparation:**
+  - Claude or other tools may run ZAP, write abuse-case tests, review code and
+    triage findings against systems you own and are authorized to test.
+  - It **does not replace** the independent test, because it isn't
+    independent of the people and tools that built the system.
+
+If any PCI scope is ever introduced (PCI-04), also add quarterly external
+**ASV scans**.
 
 ## 6. Go-live checklist
 
@@ -105,6 +149,7 @@ test**, plus an **external ASV scan** if any PCI scope is ever introduced.
 - [ ] `controls-matrix.md` is complete: every 03 control → evidence.
 - [ ] Load test targets met (§2) and recorded.
 - [ ] ZAP/Semgrep/dependency/secret scans clean (or with documented exceptions).
+- [ ] **Independent penetration test done (§5.1):** no open Critical/High; Mediums fixed or risk-accepted; retest letter on file.
 - [ ] Production rule set chosen and **confirmed by an accountant** (`LEGACY_2019` vs `PH_2025`); discount types and tax mode confirmed; receipt legal text confirmed (BIR).
 - [ ] DPO designated; privacy notice published; retention schedule approved; NPC registration assessed (DATA-08).
 - [ ] Super Admin accounts created via CLI (2 people), MFA enrolled, break-glass procedure documented; no test or demo accounts or data in production.
@@ -127,4 +172,5 @@ test**, plus an **external ASV scan** if any PCI scope is ever introduced.
 
 - [ ] Every item in §2 meets its target, or has an ADR with a plan.
 - [ ] Every row in §5 meets its pass criteria with linked evidence.
+- [ ] The independent penetration test and retest meet §5.1 exit criteria.
 - [ ] The §6 checklist is fully ticked.
